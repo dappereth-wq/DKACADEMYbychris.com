@@ -178,3 +178,96 @@ create or replace function public.touch_activity() returns trigger language plpg
 begin update profiles set ultima_actividad = now() where id = new.user_id; return new; end; $$;
 drop trigger if exists lesson_progress_touch on public.lesson_progress;
 create trigger lesson_progress_touch after insert on public.lesson_progress for each row execute function public.touch_activity();
+
+-- =====================================================================
+-- ACCESO MANUAL MENSUAL (Chris verifica el pago y da 30 días de acceso)
+-- =====================================================================
+alter table public.memberships add column if not exists nota text;
+alter table public.memberships add column if not exists otorgado_por text;
+alter table public.memberships drop constraint if exists memberships_status_check;
+alter table public.memberships add constraint memberships_status_check check (status in ('active','canceled','past_due','expired'));
+create unique index if not exists memberships_manual_email on public.memberships (lower(email)) where provider = 'manual';
+
+create table if not exists public.admins (email text primary key);
+alter table public.admins enable row level security;
+-- (sin políticas: nadie la lee desde el navegador; se gestiona desde el SQL Editor)
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from admins where lower(email) = lower(auth.jwt()->>'email'));
+$$;
+grant execute on function public.is_admin() to authenticated;
+
+-- Lista de alumnos para el panel (solo admins)
+create or replace function public.admin_alumnos()
+returns table (email text, nombre text, status text, vence timestamptz, nota text,
+               lecciones int, modulos int, ultima_actividad timestamptz, registrado boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'Solo administradores'; end if;
+  return query
+  select coalesce(m.email, p.email)::text,
+         p.nombre,
+         case when m.id is null then 'sin_acceso'
+              when m.status = 'active' and (m.current_period_end is null or m.current_period_end > now()) then 'activo'
+              when m.status = 'canceled' then 'revocado'
+              else 'vencido' end::text,
+         m.current_period_end, m.nota,
+         (select count(*)::int from lesson_progress lp where lp.user_id = p.id),
+         (select count(distinct qa.module_id)::int from quiz_attempts qa where qa.user_id = p.id and qa.aprobado),
+         p.ultima_actividad,
+         p.id is not null
+  from (select * from memberships where provider = 'manual') m
+  full outer join profiles p on lower(p.email) = lower(m.email)
+  order by m.current_period_end nulls last;
+end; $$;
+grant execute on function public.admin_alumnos() to authenticated;
+
+-- Dar o renovar acceso: suma días desde hoy o desde el vencimiento actual si aún no venció
+create or replace function public.admin_dar_acceso(p_email text, p_dias int default 30, p_nota text default null)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare actual timestamptz; nuevo timestamptz; e text := lower(trim(p_email));
+begin
+  if not is_admin() then raise exception 'Solo administradores'; end if;
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Correo no válido'; end if;
+  select current_period_end into actual from memberships where provider = 'manual' and lower(email) = e and status = 'active';
+  nuevo := greatest(coalesce(actual, now()), now()) + make_interval(days => p_dias);
+  insert into memberships (email, user_id, status, provider, current_period_end, nota, otorgado_por, actualizado)
+  values (e, (select id from auth.users where lower(email) = e), 'active', 'manual', nuevo, p_nota, auth.jwt()->>'email', now())
+  on conflict (lower(email)) where provider = 'manual'
+  do update set status = 'active', current_period_end = nuevo,
+                nota = coalesce(excluded.nota, memberships.nota), otorgado_por = excluded.otorgado_por, actualizado = now();
+  return nuevo;
+end; $$;
+grant execute on function public.admin_dar_acceso(text, int, text) to authenticated;
+
+create or replace function public.admin_revocar(p_email text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'Solo administradores'; end if;
+  update memberships set status = 'canceled', current_period_end = now(), actualizado = now()
+  where provider = 'manual' and lower(email) = lower(trim(p_email));
+end; $$;
+grant execute on function public.admin_revocar(text) to authenticated;
+
+-- Fecha de vencimiento propia (para el aviso "te quedan X días")
+create or replace function public.mi_acceso()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('status', m.status, 'vence', m.current_period_end)
+  from memberships m where lower(m.email) = lower(auth.jwt()->>'email')
+  order by m.current_period_end desc nulls last limit 1;
+$$;
+grant execute on function public.mi_acceso() to authenticated;
+
+-- Los administradores ven todo el curso sin necesitar suscripción
+create or replace function public.has_active_membership(uid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from memberships m
+    join auth.users u on lower(u.email) = lower(m.email)
+    where u.id = uid and m.status = 'active'
+      and (m.current_period_end is null or m.current_period_end > now())
+  ) or exists (
+    select 1 from admins a join auth.users u on lower(u.email) = lower(a.email) where u.id = uid
+  );
+$$;

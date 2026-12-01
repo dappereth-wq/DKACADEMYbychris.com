@@ -221,6 +221,27 @@ h3{font-weight:800;font-size:15px}
 .cert{border-color:#14e59a99;box-shadow:0 0 0 1px #14e59a22,0 18px 52px #0008}
 .plan:first-child{border-color:var(--green);box-shadow:0 18px 60px #0006}
 .lbody h1,.crumb+.eyebrow+h1{letter-spacing:-1px}
+.field{display:grid;gap:6px}.field span{font-size:13px;color:var(--muted)}
+.field input,.field select{width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--line2);background:#04101b;color:var(--fg);font:inherit}
+.linkbtn{background:none;border:0;color:var(--green);font-weight:700;cursor:pointer;padding:0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.notice{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #ffb02077;background:#201a0a;color:#e9c36b;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+.notice div{flex:1;min-width:200px}
+.adm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+@media(max-width:700px){.adm-stats{grid-template-columns:1fr 1fr}}
+.adm-add{display:grid;grid-template-columns:2fr 110px 2fr auto;gap:10px;align-items:end}
+@media(max-width:760px){.adm-add{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}
+.tabs button{border:1px solid var(--line2);background:transparent;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#0a2031e8,#061521e8)}
+table.adm{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+table.adm th{text-align:left;font-size:10px;letter-spacing:2px;color:var(--green);padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800}
+table.adm td{padding:12px 14px;border-bottom:1px solid #ffffff0d;vertical-align:middle}
+table.adm tr:last-child td{border-bottom:0}
+table.adm td .acts{display:flex;gap:6px;flex-wrap:wrap}
+.st{font-size:9px;font-weight:900;letter-spacing:1px;padding:4px 8px;border-radius:5px;text-transform:uppercase;white-space:nowrap}
+.st.activo{background:var(--green);color:var(--green-ink)}.st.porvencer{background:var(--amber);color:#1d1300}.st.vencido,.st.revocado{background:#ff5c6c22;color:var(--red);border:1px solid #ff5c6c66}.st.sin_acceso{border:1px solid var(--line2);color:var(--muted)}
+.tnum{font-variant-numeric:tabular-nums}
 .foot{border-top:1px solid #ffffff10;padding-block:30px;color:#91a3b3;font-size:11px}
 .foot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .foot b{color:#fff}
@@ -231,6 +252,7 @@ h3{font-weight:800;font-size:15px}
 <header class="top"><div class="wrap">
   <a class="brand" href="#inicio"><img alt="DK Trading" src="../logo.png"><span>DK<small>TRADING ACADEMY</small><em>CURSO BÁSICO</em></span></a>
   <div class="topprog" id="topprog" hidden><div class="bar"><b id="topbar" style="width:0"></b></div><span id="toppct">0 %</span></div>
+  <button class="userbtn" id="adminbtn" hidden>Panel</button>
   <button class="userbtn" id="userbtn" hidden></button>
 </div></header>
 <main class="wrap" id="app" aria-live="polite"></main>
@@ -243,7 +265,9 @@ h3{font-weight:800;font-size:15px}
 const CONFIG = {
   SUPABASE_URL: "",            // https://xxxx.supabase.co
   SUPABASE_ANON_KEY: "",       // clave pública (anon)
-  WHOP_CHECKOUT_URL: "",       // enlace de pago de Whop del plan de $70/mes
+  TELEGRAM_URL: "https://t.me/CMDKTRADING",   // donde el alumno envía su comprobante
+  TELEGRAM_USER: "@CMDKTRADING",
+  DIAS_ACCESO: 30,
   ROOM_URL: "https://dkacademy.online/room.html",
   MENTORIA_URL: "https://instagram.com/chrisnasdaq",
   PRECIO: 70, APROBAR_PCT: 80,
@@ -285,7 +309,21 @@ const Demo = {
   async profile(){ return {nombre:this.mem.name,recordatorios:this.mem.reminders,email:this.user.email}; },
   async saveProfile(p){ this.mem.name=p.nombre; this.mem.reminders=p.recordatorios; this.save(); },
   async active(){ return true; },
-  async signOut(){ store("state",null); this.mem={lessons:[],passed:[],best:{},days:[],name:"",reminders:true}; },
+  async miAcceso(){ return {status:"active",vence:new Date(Date.now()+26*864e5).toISOString()}; },
+  async isAdmin(){ return true; },
+  async setPassword(){ },
+  async signInPassword(){ toast("En la demo ya estás dentro"); },
+  async sendLink(){ },
+  students(){ let l=this._st||store("demo_students"); if(!l){ const d=n=>new Date(Date.now()+n*864e5).toISOString(); l=[
+    {email:"maria.ejemplo@gmail.com",nombre:"María (ejemplo)",vence:d(21),status:"active",nota:"Binance Pay · ref 8841",lecciones:14,modulos:3,ultima_actividad:d(-1),registrado:true},
+    {email:"jose.ejemplo@hotmail.com",nombre:"José (ejemplo)",vence:d(2),status:"active",nota:"ACH",lecciones:22,modulos:5,ultima_actividad:d(-3),registrado:true},
+    {email:"carla.ejemplo@gmail.com",nombre:"Carla (ejemplo)",vence:d(-4),status:"active",nota:"USDT TRC20",lecciones:9,modulos:2,ultima_actividad:d(-6),registrado:true},
+    {email:"nuevo.ejemplo@gmail.com",nombre:null,vence:d(30),status:"active",nota:"Zelle",lecciones:0,modulos:0,ultima_actividad:null,registrado:false}]; store("demo_students",l); } this._st=l; return l; },
+  async adminList(){ const now=Date.now(); return this.students().map(a=>({...a,status: a.status==="canceled"?"revocado": new Date(a.vence)>now?"activo":"vencido"})); },
+  async adminGrant(email,dias,nota){ const l=this.students(); let a=l.find(x=>x.email===email.toLowerCase()); const base=a&&a.status==="active"&&new Date(a.vence)>Date.now()? new Date(a.vence).getTime():Date.now(); const v=new Date(base+dias*864e5).toISOString();
+    if(a){ a.vence=v; a.status="active"; if(nota) a.nota=nota; } else l.push({email:email.toLowerCase(),nombre:null,vence:v,status:"active",nota,lecciones:0,modulos:0,ultima_actividad:null,registrado:false}); store("demo_students",l); return v; },
+  async adminRevoke(email){ const l=this.students(); const a=l.find(x=>x.email===email); if(a){ a.status="canceled"; a.vence=new Date().toISOString(); } store("demo_students",l); },
+  async signOut(){ this._st=null; store("demo_students",null); store("state",null); this.mem={lessons:[],passed:[],best:{},days:[],name:"",reminders:true}; },
 };
 
 // Adaptador real: Supabase (auth por correo + base de datos con RLS).
@@ -298,8 +336,15 @@ const Live = {
     const { data } = await this.sb.auth.getSession(); this.user = data.session?.user || null;
     return !!this.user;
   },
+  async signInPassword(email,password){ const { error } = await this.sb.auth.signInWithPassword({ email, password }); if(error) throw error; },
+  async setPassword(password){ const { error } = await this.sb.auth.updateUser({ password }); if(error) throw error; },
+  async miAcceso(){ const { data } = await this.sb.rpc("mi_acceso"); return data||{}; },
+  async isAdmin(){ const { data } = await this.sb.rpc("is_admin"); return !!data; },
+  async adminList(){ const { data, error } = await this.sb.rpc("admin_alumnos"); if(error) throw error; return data||[]; },
+  async adminGrant(email,dias,nota){ const { data, error } = await this.sb.rpc("admin_dar_acceso",{p_email:email,p_dias:dias,p_nota:nota||null}); if(error) throw error; return data; },
+  async adminRevoke(email){ const { error } = await this.sb.rpc("admin_revocar",{p_email:email}); if(error) throw error; },
   async sendLink(email){ const { error } = await this.sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin+location.pathname } }); if(error) throw error; },
-  async active(){ const { data } = await this.sb.from("memberships").select("status,current_period_end").eq("status","active"); return (data||[]).some(m=>!m.current_period_end || new Date(m.current_period_end)>new Date()); },
+  async active(){ const { data } = await this.sb.rpc("has_active_membership",{uid:this.user.id}); return !!data; },
   async syllabus(){
     const [{data:mods},{data:les}] = await Promise.all([ this.sb.from("modules").select("*").order("orden"), this.sb.from("lessons").select("*").order("orden") ]);
     return (mods||[]).map(m=>({id:m.id,titulo:m.titulo,descripcion:m.descripcion,lessons:(les||[]).filter(l=>l.module_id===m.id)}));
@@ -474,27 +519,98 @@ function vPerfil(){
   <form class="card" id="pf" style="margin-top:18px;max-width:520px;display:grid;gap:14px">
     <label style="display:grid;gap:6px"><span class="muted" style="font-size:13px">Nombre (aparece en tu certificado)</span><input id="pf-nombre" value="${esc(S.prof.nombre||"")}" style="padding:12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--fg);font:inherit"></label>
     <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pf-rec" ${S.prof.recordatorios!==false?"checked":""}> <span>Recibir un recordatorio por correo si llevo 4 días sin estudiar</span></label>
-    <p class="muted" style="font-size:13px">Cuenta: ${esc(S.prof.email||DB.user?.email||"")}</p>
+    <p class="muted" style="font-size:13px">Cuenta: ${esc(S.prof.email||DB.user?.email||"")}${S.acc&&S.acc.vence?` · Acceso activo hasta el <strong style="color:var(--fg)">${fecha(S.acc.vence)}</strong>`:""}</p>
+    <div class="field"><span>Contraseña (opcional, para entrar sin esperar el enlace)</span><input id="pf-pass" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
     <div class="lnav"><button class="btn primary" type="submit">Guardar</button><button class="btn" type="button" id="logout">${DB===Demo?"Reiniciar demo":"Cerrar sesión"}</button></div>
   </form>`;
 }
 function bindPerfil(){
   const f=$("#pf"); if(!f) return;
-  f.onsubmit=async e=>{ e.preventDefault(); S.prof={...S.prof,nombre:$("#pf-nombre").value.trim(),recordatorios:$("#pf-rec").checked}; await DB.saveProfile(S.prof); updateTop(); toast("Perfil guardado"); };
+  f.onsubmit=async e=>{ e.preventDefault(); S.prof={...S.prof,nombre:$("#pf-nombre").value.trim(),recordatorios:$("#pf-rec").checked}; await DB.saveProfile(S.prof);
+    const pw=$("#pf-pass").value; if(pw){ if(pw.length<8){ toast("La contraseña necesita 8 caracteres"); return; } try{ await DB.setPassword(pw); $("#pf-pass").value=""; }catch(err){ toast("No se pudo guardar la contraseña"); return; } }
+    updateTop(); toast("Perfil guardado"); };
   $("#logout").onclick=async()=>{ await DB.signOut(); S.prog=await DB.progress(); S.prof=await DB.profile(); location.hash="#inicio"; route(true); };
 }
 
+const fecha = d => new Date(d).toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"});
+const diasPara = d => Math.ceil((new Date(d)-Date.now())/864e5);
+
 function vLogin(){
-  return `<div class="gate"><div class="eyebrow">Curso Básico DK</div><h1 style="font-size:34px">Entra a tu <span class="grad">curso.</span></h1><p class="muted">Te enviamos un enlace de acceso a tu correo. Sin contraseñas.</p>
-  <form id="lf" style="display:grid;gap:10px"><label for="lf-email" class="muted" style="font-size:13px">Correo con el que pagaste</label><input id="lf-email" type="email" required autocomplete="email" placeholder="tu@correo.com"><button class="btn primary" type="submit">Enviarme el enlace</button></form><p id="lf-msg" class="muted" style="font-size:13px"></p>
-  <div class="or">¿Aún no tienes acceso?</div><a class="btn" href="${CONFIG.WHOP_CHECKOUT_URL||"#"}">Suscribirme por $${CONFIG.PRECIO}/mes</a></div>`;
+  return `<div class="gate"><div class="eyebrow">Curso Básico DK</div><h1 style="font-size:34px">Entra a tu <span class="grad">curso.</span></h1><p class="muted">Cada alumno tiene su cuenta privada con su progreso. Entra con el correo que registraste al pagar.</p>
+  <form id="lf" style="display:grid;gap:12px">
+    <label class="field" for="lf-email"><span>Correo</span><input id="lf-email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
+    <label class="field" for="lf-pass"><span>Contraseña</span><input id="lf-pass" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>
+    <button class="btn primary" type="submit">Entrar →</button>
+  </form>
+  <p class="muted" style="font-size:13px">¿Primera vez o no recuerdas tu contraseña? <button class="linkbtn" id="lf-link">Envíame un enlace de acceso</button></p>
+  <p id="lf-msg" style="font-size:13px;color:var(--amber)"></p>
+  <div class="or">¿Aún no tienes acceso?</div>${renovarHtml()}</div>`;
 }
-function bindLogin(){ const f=$("#lf"); if(!f) return; f.onsubmit=async e=>{ e.preventDefault(); const m=$("#lf-msg"); try{ await DB.sendLink($("#lf-email").value.trim()); m.textContent="Listo. Revisa tu correo y abre el enlace desde este dispositivo."; }catch(err){ m.textContent="No pudimos enviar el enlace. Revisa el correo e inténtalo de nuevo."; } }; }
-async function vPaywall(){
-  const { data: mods } = await DB.sb.from("modules").select("titulo").order("orden");
-  return `<div class="gate"><div class="eyebrow">Suscripción necesaria</div><h1 style="font-size:28px">Activa tu acceso al curso</h1><p class="muted">Tu cuenta (${esc(DB.user.email)}) no tiene una suscripción activa. Con la suscripción de $${CONFIG.PRECIO}/mes tienes acceso a todo esto:</p>
-  <div class="syll">${(mods||[]).map((m,i)=>`<span>${String(i+1).padStart(2,"0")} · ${esc(m.titulo)}</span>`).join("")}</div>
-  <a class="btn primary" href="${CONFIG.WHOP_CHECKOUT_URL||"#"}">Suscribirme por $${CONFIG.PRECIO}/mes</a><p class="muted" style="font-size:12px">Usa el mismo correo al pagar. El acceso se activa en un par de minutos; luego recarga esta página.</p><button class="btn small" id="out">Usar otro correo</button></div>`;
+function renovarHtml(){ return `<div class="card" style="display:grid;gap:8px"><strong>Acceso de ${CONFIG.DIAS_ACCESO} días · $${CONFIG.PRECIO}</strong><ol class="muted" style="margin:0;padding-left:18px;font-size:13px"><li>Realiza el pago por el método que te indique Chris.</li><li>Envía el comprobante y tu correo por Telegram a ${esc(CONFIG.TELEGRAM_USER)}.</li><li>Cuando se verifique, tu acceso se activa por ${CONFIG.DIAS_ACCESO} días.</li></ol><a class="btn primary" href="${CONFIG.TELEGRAM_URL}" target="_blank" rel="noopener">Escribir por Telegram ↗</a></div>`; }
+function bindLogin(){
+  const f=$("#lf"); if(!f) return; const m=$("#lf-msg");
+  f.onsubmit=async e=>{ e.preventDefault(); const email=$("#lf-email").value.trim(), pw=$("#lf-pass").value;
+    if(!pw){ m.textContent="Escribe tu contraseña o pide un enlace de acceso."; return; }
+    try{ await DB.signInPassword(email,pw); }catch(err){ m.textContent="Correo o contraseña incorrectos. Si es tu primera vez, pide un enlace de acceso."; } };
+  $("#lf-link").onclick=async()=>{ const email=$("#lf-email").value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ m.textContent="Escribe primero tu correo."; return; }
+    try{ await DB.sendLink(email); m.style.color="var(--green)"; m.textContent="Listo. Revisa tu correo y abre el enlace en este dispositivo. Luego puedes crear una contraseña en tu perfil."; }catch(err){ m.textContent="No pudimos enviar el enlace. Revisa el correo e inténtalo de nuevo."; } };
+}
+async function vPaywall(preview){
+  const acc=preview? {status:"active",vence:new Date(Date.now()-2*864e5).toISOString()} : await DB.miAcceso().catch(()=>({}));
+  const vencio = acc && acc.vence && acc.status!=="canceled";
+  return `<div class="gate"><div class="eyebrow">${vencio?"Acceso vencido":"Acceso pendiente"}</div><h1 style="font-size:30px">${vencio?'Renueva tu <span class="grad">acceso.</span>':'Activa tu <span class="grad">acceso.</span>'}</h1>
+  <p class="muted">${vencio? `Tu acceso venció el ${fecha(acc.vence)}. Tu progreso está guardado: al renovar sigues exactamente donde lo dejaste.` : `Tu cuenta (${esc(DB.user.email)}) todavía no tiene acceso al curso. Si ya pagaste, en cuanto se verifique el pago podrás entrar.`}</p>
+  ${renovarHtml()}<p class="muted" style="font-size:12px">Cuenta: ${esc(DB.user.email)}</p><button class="btn small" id="out">Usar otro correo</button></div>`;
+}
+function avisoVence(){
+  if(!S.acc || !S.acc.vence || S.admin) return "";
+  const d=diasPara(S.acc.vence); if(d>5) return "";
+  return `<div class="notice"><div><strong>Tu acceso vence ${d<=1?"mañana":`en ${d} días`}</strong> (${fecha(S.acc.vence)}). Renueva y envía tu comprobante para no perder el ritmo.</div><a class="btn small" href="${CONFIG.TELEGRAM_URL}" target="_blank" rel="noopener">Renovar ↗</a></div>`;
+}
+
+/* ======================= PANEL ADMIN ======================= */
+let ADM={filtro:"todos",lista:[]};
+function estadoAlumno(a){ if(a.status==="activo" && diasPara(a.vence)<=5) return "porvencer"; return a.status; }
+const ETQ={activo:"Activo",porvencer:"Por vencer",vencido:"Vencido",revocado:"Revocado",sin_acceso:"Sin acceso"};
+async function vAdmin(){
+  if(!S.admin){ location.hash="#inicio"; return ""; }
+  return `<div class="crumb"><a href="#inicio">Curso</a> / Panel</div><div class="eyebrow">PANEL DE ALUMNOS</div><h1 style="margin-top:6px">Accesos del <span class="grad">curso.</span></h1>
+  <p class="muted" style="margin-top:8px;max-width:64ch">Verifica el pago, escribe el correo del alumno y dale ${CONFIG.DIAS_ACCESO} días. Si renueva antes de vencer, los días se suman a los que le quedan. Al vencer, el acceso se cierra solo.</p>
+  ${DB===Demo?'<p style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="demo-flag">DEMO · los alumnos de esta lista son ejemplos</span><a class="linkbtn" href="#acceso">Ver pantalla de entrada</a><a class="linkbtn" href="#renovar">Ver pantalla de acceso vencido</a></p>':""}
+  <div class="adm-stats" id="adm-stats"></div>
+  <form class="card adm-add" id="adm-form">
+    <label class="field" for="adm-email"><span>Correo del alumno</span><input id="adm-email" type="email" required placeholder="alumno@correo.com"></label>
+    <label class="field" for="adm-dias"><span>Días</span><input id="adm-dias" type="number" min="1" max="366" value="${CONFIG.DIAS_ACCESO}"></label>
+    <label class="field" for="adm-nota"><span>Nota del pago (opcional)</span><input id="adm-nota" placeholder="Ej.: USDT · ref 8841"></label>
+    <button class="btn primary" type="submit">Dar acceso →</button>
+  </form>
+  <div class="tabs" id="adm-tabs">${["todos","activo","porvencer","vencido"].map(k=>`<button data-k="${k}" class="${ADM.filtro===k?"on":""}">${k==="todos"?"Todos":ETQ[k]}</button>`).join("")}</div>
+  <div class="tablewrap"><table class="adm"><thead><tr><th>ALUMNO</th><th>ESTADO</th><th>VENCE</th><th>PROGRESO</th><th>ÚLTIMA ACTIVIDAD</th><th>NOTA</th><th></th></tr></thead><tbody id="adm-body"><tr><td colspan="7" class="muted">Cargando…</td></tr></tbody></table></div>`;
+}
+async function loadAdmin(){ ADM.lista=await DB.adminList(); drawAdmin(); }
+function drawAdmin(){
+  const L=ADM.lista.map(a=>({...a,est:estadoAlumno(a)})), cnt=k=>L.filter(a=>a.est===k).length;
+  $("#adm-stats").innerHTML=[["Activos",cnt("activo")+cnt("porvencer")],["Vencen en 5 días",cnt("porvencer")],["Vencidos",cnt("vencido")+cnt("revocado")],["Ingreso mensual activo","$"+(cnt("activo")+cnt("porvencer"))*CONFIG.PRECIO]].map(([t,v])=>`<div class="stat"><b class="tnum">${v}</b><span>${t}</span></div>`).join("");
+  const F=L.filter(a=>ADM.filtro==="todos"||a.est===ADM.filtro||(ADM.filtro==="vencido"&&a.est==="revocado"));
+  const total=allLessons().length||32;
+  $("#adm-body").innerHTML = F.length? F.map(a=>`<tr>
+    <td><strong>${esc(a.nombre||"—")}</strong><br><span class="muted">${esc(a.email)}</span>${a.registrado?"":'<br><small style="color:var(--amber)">Aún no ha entrado</small>'}</td>
+    <td><span class="st ${a.est}">${ETQ[a.est]}</span></td>
+    <td class="tnum">${a.vence? fecha(a.vence)+`<br><small class="muted">${a.est==="activo"||a.est==="porvencer"? "quedan "+diasPara(a.vence)+" días" : "hace "+Math.abs(diasPara(a.vence))+" días"}</small>` : "—"}</td>
+    <td class="tnum">${a.lecciones}/${total} lecciones<br><small class="muted">${a.modulos} módulos aprobados</small></td>
+    <td class="tnum">${a.ultima_actividad? fecha(a.ultima_actividad):"—"}</td>
+    <td class="muted">${esc(a.nota||"")}</td>
+    <td><div class="acts"><button class="btn small primary" data-g="${esc(a.email)}">+${CONFIG.DIAS_ACCESO} días</button>${a.est==="activo"||a.est==="porvencer"?`<button class="btn small" data-r="${esc(a.email)}">Quitar</button>`:""}</div></td></tr>`).join("")
+    : `<tr><td colspan="7" class="muted">No hay alumnos en este filtro.</td></tr>`;
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const v=await DB.adminGrant(b.dataset.g,CONFIG.DIAS_ACCESO,null); toast("Acceso hasta el "+fecha(v)); loadAdmin(); });
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{ if(b.dataset.ok!=="1"){ b.dataset.ok="1"; b.textContent="¿Confirmar?"; return; } await DB.adminRevoke(b.dataset.r); toast("Acceso retirado"); loadAdmin(); });
+}
+function bindAdmin(){
+  if(!$("#adm-form")) return;
+  $("#adm-form").onsubmit=async e=>{ e.preventDefault(); const email=$("#adm-email").value.trim(), dias=+$("#adm-dias").value||CONFIG.DIAS_ACCESO, nota=$("#adm-nota").value.trim();
+    try{ const v=await DB.adminGrant(email,dias,nota); toast(email+" · acceso hasta el "+fecha(v)); e.target.reset(); $("#adm-dias").value=CONFIG.DIAS_ACCESO; loadAdmin(); }catch(err){ toast(err.message||"No se pudo dar acceso"); } };
+  $("#adm-tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ ADM.filtro=b.dataset.k; $("#adm-tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); drawAdmin(); });
+  loadAdmin();
 }
 
 /* ======================= ROUTER ======================= */
@@ -504,7 +620,8 @@ async function boot(){
   const logged = await DB.init();
   if(!logged){ app.innerHTML=vLogin(); bindLogin(); return false; }
   if(!(await DB.active())){ app.innerHTML=await vPaywall(); $("#out").onclick=async()=>{ await DB.signOut(); location.reload(); }; return false; }
-  [S.syl,S.prog,S.prof]=await Promise.all([DB.syllabus(),DB.progress(),DB.profile()]);
+  [S.syl,S.prog,S.prof,S.acc,S.admin]=await Promise.all([DB.syllabus(),DB.progress(),DB.profile(),DB.miAcceso(),DB.isAdmin()]);
+  $("#adminbtn").hidden=!S.admin;
   booted=true; return true;
 }
 async function route(force){
@@ -517,11 +634,15 @@ async function route(force){
   else if(/^q\d+$/.test(h)){ html=await vQuiz(+h.slice(1)); after=drawQuiz; }
   else if(h==="final") html=vFinal();
   else if(h==="perfil"){ html=vPerfil(); after=bindPerfil; }
-  else { html=vInicio(); after=mountRecall; }
+  else if(h==="panel"){ html=await vAdmin(); after=bindAdmin; }
+  else if(DB===Demo && h==="acceso"){ html=vLogin(); after=bindLogin; }
+  else if(DB===Demo && h==="renovar"){ html=await vPaywall(true); after=()=>{ $("#out").onclick=()=>{ location.hash="#panel"; }; }; }
+  else { html=avisoVence()+vInicio(); after=mountRecall; }
   if(html){ app.innerHTML=html + `<p class="fine">Contenido educativo. No constituye asesoría financiera. Operar en los mercados conlleva riesgo de pérdida.</p>`; window.scrollTo(0,0); }
   if(after) after();
 }
 $("#userbtn").onclick=()=>{ location.hash="#perfil"; };
+$("#adminbtn").onclick=()=>{ location.hash="#panel"; };
 window.addEventListener("hashchange",()=>route());
 route();
 })();
