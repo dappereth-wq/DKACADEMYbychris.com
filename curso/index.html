@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Curso Básico DK</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: barra superior fija + columna de lectura; el temario funciona como una ruta con candados. */
+:root{
+  --bg:#04101b; --panel:#081a29; --panel2:#0b2133; --line:#17384f; --line2:#1f4a66;
+  --fg:#eef5fa; --muted:#93a8b8; --dim:#5f7788;
+  --green:#14e59a; --green-ink:#00150e; --blue:#1689ff; --amber:#ffb020; --red:#ff5c6c;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{margin:0;font-family:var(--body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra superior */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(4,16,27,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;letter-spacing:.5px}
+.brand i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--green);color:var(--green-ink);font-size:13px;font-weight:800}
+.brand small{display:block;font-family:var(--body);font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700}
+.topprog{flex:1;display:flex;align-items:center;gap:10px;min-width:0;max-width:320px;margin-left:auto}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:99px;transition:width .4s}
+.topprog .bar{min-width:48px}
+.topprog span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.userbtn{border:1px solid var(--line2);background:transparent;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media(max-width:560px){.brand small{display:none}.topprog{max-width:none}}
+
+main{padding-block:28px 80px}
+.eyebrow{font-size:11px;letter-spacing:2.5px;font-weight:800;color:var(--green);text-transform:uppercase}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.08;letter-spacing:-1px}
+h2{font-size:22px;letter-spacing:-.3px}
+h3{font-size:17px}
+p{margin:0}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:12px 18px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line2);background:transparent;cursor:pointer;transition:transform .12s,background .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.btn.small{padding:8px 12px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.5px;padding:4px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.pill.ok{border-color:#14e59a66;color:var(--green);background:#14e59a12}
+.pill.lock{color:var(--dim)}
+.pill.now{border-color:#1689ff77;color:#6fb6ff;background:#1689ff14}
+
+/* inicio */
+.hello{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:stretch}
+.continue{border:1px solid var(--line2);border-radius:16px;padding:24px;background:linear-gradient(150deg,var(--panel2),var(--panel));display:flex;flex-direction:column;gap:14px}
+.continue .next{display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+.continue .next div{flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.stat b{display:block;font-family:var(--display);font-size:28px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.wide{grid-column:1/-1}
+@media(max-width:760px){.hello{grid-template-columns:1fr}}
+
+.memo{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.memo{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--panel)}
+.card .lab{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--amber);margin-bottom:8px}
+.recall-q{font-weight:600;margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:11px 13px;cursor:pointer;font-size:14px;line-height:1.4}
+.opt:hover{border-color:#2f6a8f}
+.opt.sel{border-color:var(--blue);background:#1689ff1a}
+.opt.right{border-color:var(--green);background:#14e59a18}
+.opt.wrong{border-color:var(--red);background:#ff5c6c18}
+.opt[disabled]{cursor:default}
+.explain{margin-top:10px;font-size:13px;color:var(--muted);border-left:2px solid var(--line2);padding-left:10px}
+
+/* ruta */
+.route{margin-top:34px}
+.route h2{margin-bottom:14px}
+.mods{display:grid;gap:10px}
+.mod{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel);text-decoration:none}
+.mod:hover{border-color:var(--line2)}
+.mod .num{font-family:var(--display);font-size:22px;font-weight:700;color:var(--dim);text-align:center;font-variant-numeric:tabular-nums}
+.mod.done .num{color:var(--green)}
+.mod.current{border-color:#1689ff77;background:linear-gradient(90deg,#1689ff10,var(--panel))}
+.mod.current .num{color:var(--blue)}
+.mod.locked{opacity:.55}
+.mod .mini{height:4px;border-radius:99px;background:var(--line);margin-top:8px;max-width:260px;overflow:hidden}
+.mod .mini b{display:block;height:100%;background:var(--green)}
+.mod p{font-size:13px;color:var(--muted)}
+@media(max-width:560px){.mod{grid-template-columns:36px 1fr}.mod .pill{grid-column:2;justify-self:start}}
+
+/* módulo */
+.crumb{font-size:13px;color:var(--muted);margin-bottom:14px}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--fg)}
+.lessons{display:grid;gap:8px;margin-top:22px}
+.les{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:var(--panel);text-decoration:none}
+.les:hover{border-color:var(--line2)}
+.les .chk{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:13px;color:var(--green-ink)}
+.les.done .chk{background:var(--green);border-color:var(--green)}
+.les div{flex:1;min-width:0}
+.les small{color:var(--muted);font-size:12px}
+.quizbox{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px dashed #ffb02066;border-radius:12px;padding:16px;background:#ffb0200a}
+.quizbox div{flex:1;min-width:200px}
+
+/* lección */
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;margin-top:8px}
+@media(max-width:860px){.lesson{grid-template-columns:1fr}}
+.video{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(circle at 70% 30%,#0d3350,#061423 70%)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.video .ph svg{width:100%;height:100%;position:absolute;inset:0;opacity:.35}
+.video .ph div{position:relative}
+.video .ph b{font-family:var(--display);font-size:18px;display:block}
+.lbody{margin-top:22px;display:grid;gap:18px;max-width:68ch}
+.lbody .lead{font-size:16.5px;line-height:1.7;color:#d3e0ea}
+.points{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.points li{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.points li::before{content:"";flex:0 0 8px;height:8px;margin-top:8px;border-radius:2px;background:var(--blue)}
+.key{border:1px solid #14e59a55;background:#14e59a0d;border-radius:12px;padding:14px 16px}
+.key .lab{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--green);margin-bottom:4px}
+.lnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.side{display:grid;gap:8px;align-content:start}
+.side a{display:flex;gap:10px;align-items:center;font-size:13px;text-decoration:none;padding:9px 11px;border-radius:9px;border:1px solid transparent;color:var(--muted)}
+.side a.on{border-color:var(--line2);background:var(--panel);color:var(--fg)}
+.side a .d{flex:0 0 18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);font-size:10px;display:grid;place-items:center;color:var(--green-ink)}
+.side a.done .d{background:var(--green);border-color:var(--green)}
+
+/* quiz */
+.quiz{max-width:720px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;font-size:13px;color:var(--muted)}
+.qdots{display:flex;gap:6px}
+.qdots i{width:22px;height:5px;border-radius:99px;background:var(--line)}
+.qdots i.on{background:var(--blue)}
+.qdots i.ans{background:#2f6a8f}
+.qcard{border:1px solid var(--line2);border-radius:16px;padding:22px;background:var(--panel)}
+.qcard h2{font-size:20px;margin-bottom:16px;line-height:1.35}
+.qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.result{border-radius:16px;padding:24px;border:1px solid var(--line2);background:var(--panel);display:grid;gap:10px}
+.result.pass{border-color:#14e59a77;background:linear-gradient(150deg,#14e59a14,var(--panel))}
+.result.fail{border-color:#ffb02077}
+.score{font-family:var(--display);font-size:48px;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.review{display:grid;gap:10px;margin-top:16px}
+.review .it{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.review .it.ok{border-left:3px solid var(--green)}
+.review .it.ko{border-left:3px solid var(--red)}
+.review .it p{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* final y planes */
+.cert{border:1px solid #14e59a66;border-radius:18px;padding:30px;background:radial-gradient(circle at 90% 0%,#14e59a1c,transparent 50%),var(--panel);text-align:center;display:grid;gap:8px;justify-items:center}
+.cert .name{font-family:var(--display);font-size:30px;letter-spacing:-.5px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+@media(max-width:700px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line2);border-radius:16px;padding:22px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.plan .price{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-1px}
+.plan .price small{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0}
+.plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.plan .btn{margin-top:auto}
+.upsell{margin-top:30px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
+.upsell div{flex:1;min-width:220px}
+
+/* acceso */
+.gate{max-width:460px;margin:40px auto 0;border:1px solid var(--line2);border-radius:18px;padding:28px;background:var(--panel);display:grid;gap:14px}
+.gate input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--fg);font:inherit}
+.gate .or{text-align:center;font-size:12px;color:var(--dim)}
+.syll{margin-top:6px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.demo-flag{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--amber);border:1px solid #ffb02055;border-radius:99px;padding:3px 9px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--green);color:var(--green-ink);font-weight:700;padding:10px 16px;border-radius:99px;transition:.25s;z-index:40;pointer-events:none;font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.fine{font-size:12px;color:var(--dim);margin-top:28px;max-width:70ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#inicio"><i>DK</i><span>Curso Básico<small>DK ACADEMY</small></span></a>
+  <div class="topprog" id="topprog" hidden><div class="bar"><b id="topbar" style="width:0"></b></div><span id="toppct">0 %</span></div>
+  <button class="userbtn" id="userbtn" hidden></button>
+</div></header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ======================= CONFIGURACIÓN ======================= */
+const CONFIG = {
+  SUPABASE_URL: "",            // https://xxxx.supabase.co
+  SUPABASE_ANON_KEY: "",       // clave pública (anon)
+  WHOP_CHECKOUT_URL: "",       // enlace de pago de Whop del plan de $70/mes
+  ROOM_URL: "https://dkacademy.online/room.html",
+  MENTORIA_URL: "https://instagram.com/chrisnasdaq",
+  PRECIO: 70, APROBAR_PCT: 80,
+};
+
+</script>
+<script>
+(() => {
+const DEMO = typeof DK_DEMO !== "undefined";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const app = $("#app");
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),1800); }
+function store(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem("dkc_"+k)); localStorage.setItem("dkc_"+k,JSON.stringify(v)); }catch(e){ return undefined; } }
+function shuffle(a,seed){ const r=[...a]; let s=seed||1; for(let i=r.length-1;i>0;i--){ s=(s*9301+49297)%233280; const j=Math.floor(s/233280*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+const today = () => new Date().toISOString().slice(0,10);
+
+/* ======================= DATOS ======================= */
+// Adaptador demo: guarda el progreso en este navegador.
+const Demo = {
+  mem: { lessons: [], passed: [], best: {}, days: [], name: "", reminders: true },
+  async init(){ const s=store("state"); if(s) Object.assign(this.mem,s); this.user={email:"demo@dkacademy.online"}; return true; },
+  save(){ store("state",this.mem); },
+  touch(){ if(!this.mem.days.includes(today())) this.mem.days.push(today()); this.save(); },
+  async syllabus(){ return DK_DEMO.modules.map(m=>({id:m.id,titulo:m.titulo,descripcion:m.descripcion,lessons:m.lessons.map(l=>({...l}))})); },
+  async progress(){ return { lessons:new Set(this.mem.lessons), passed:new Set(this.mem.passed), best:this.mem.best, days:this.mem.days }; },
+  async completeLesson(id){ if(!this.mem.lessons.includes(id)) this.mem.lessons.push(id); this.touch(); },
+  async quiz(mid){ return DK_DEMO.modules.find(m=>m.id===mid).quiz.map(q=>({id:q.id,pregunta:q.pregunta,opciones:q.opciones})); },
+  async submit(mid,answers){
+    const qs=DK_DEMO.modules.find(m=>m.id===mid).quiz; let ok=0;
+    const detalle=qs.map(q=>{ const a=answers.find(x=>x.id===q.id); const e=a?a.opcion:null; if(e===q.correcta) ok++; return {id:q.id,correcta:q.correcta,elegida:e,explicacion:q.explicacion}; });
+    const aprobado = ok*100 >= qs.length*CONFIG.APROBAR_PCT;
+    if(aprobado && !this.mem.passed.includes(mid)) this.mem.passed.push(mid);
+    this.mem.best[mid]=Math.max(this.mem.best[mid]||0,ok); this.touch();
+    return {aciertos:ok,total:qs.length,aprobado,detalle};
+  },
+  async check(qid,opt){ for(const m of DK_DEMO.modules){ const q=m.quiz.find(x=>x.id===qid); if(q){ this.touch(); return {acierto:q.correcta===opt,correcta:q.correcta,explicacion:q.explicacion}; } } },
+  async reviewPool(passed){ return DK_DEMO.modules.filter(m=>passed.has(m.id)).flatMap(m=>m.quiz.map(q=>({id:q.id,pregunta:q.pregunta,opciones:q.opciones,modulo:m.id}))); },
+  async profile(){ return {nombre:this.mem.name,recordatorios:this.mem.reminders,email:this.user.email}; },
+  async saveProfile(p){ this.mem.name=p.nombre; this.mem.reminders=p.recordatorios; this.save(); },
+  async active(){ return true; },
+  async signOut(){ store("state",null); this.mem={lessons:[],passed:[],best:{},days:[],name:"",reminders:true}; },
+};
+
+// Adaptador real: Supabase (auth por correo + base de datos con RLS).
+const Live = {
+  async init(){
+    if(!this.sb){
+      this.sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      this.sb.auth.onAuthStateChange((_e,s)=>{ const had=!!this.user; this.user=s?.user||null; if(had!==!!this.user){ booted=false; route(); } });
+    }
+    const { data } = await this.sb.auth.getSession(); this.user = data.session?.user || null;
+    return !!this.user;
+  },
+  async sendLink(email){ const { error } = await this.sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin+location.pathname } }); if(error) throw error; },
+  async active(){ const { data } = await this.sb.from("memberships").select("status,current_period_end").eq("status","active"); return (data||[]).some(m=>!m.current_period_end || new Date(m.current_period_end)>new Date()); },
+  async syllabus(){
+    const [{data:mods},{data:les}] = await Promise.all([ this.sb.from("modules").select("*").order("orden"), this.sb.from("lessons").select("*").order("orden") ]);
+    return (mods||[]).map(m=>({id:m.id,titulo:m.titulo,descripcion:m.descripcion,lessons:(les||[]).filter(l=>l.module_id===m.id)}));
+  },
+  async progress(){
+    const [{data:lp},{data:qa}] = await Promise.all([ this.sb.from("lesson_progress").select("lesson_id,completado"), this.sb.from("quiz_attempts").select("module_id,aciertos,aprobado,creado") ]);
+    const best={}; (qa||[]).forEach(a=>best[a.module_id]=Math.max(best[a.module_id]||0,a.aciertos));
+    const days=[...new Set([...(lp||[]).map(x=>x.completado),...(qa||[]).map(x=>x.creado)].map(d=>String(d).slice(0,10)))];
+    return { lessons:new Set((lp||[]).map(x=>x.lesson_id)), passed:new Set((qa||[]).filter(a=>a.aprobado).map(a=>a.module_id)), best, days };
+  },
+  async completeLesson(id){ await this.sb.from("lesson_progress").upsert({user_id:this.user.id,lesson_id:id}); },
+  async quiz(mid){ const { data } = await this.sb.from("quiz_publico").select("*").eq("module_id",mid).order("orden"); return data||[]; },
+  async submit(mid,answers){ const { data, error } = await this.sb.rpc("submit_quiz",{p_module:mid,answers}); if(error) throw error; return data; },
+  async check(qid,opt){ const { data } = await this.sb.rpc("check_answer",{p_question:qid,p_opcion:opt}); return data; },
+  async reviewPool(passed){ if(!passed.size) return []; const { data } = await this.sb.from("quiz_publico").select("*").in("module_id",[...passed]); return (data||[]).map(q=>({...q,modulo:q.module_id})); },
+  async profile(){ const { data } = await this.sb.from("profiles").select("nombre,recordatorios,email").eq("id",this.user.id).single(); return data||{}; },
+  async saveProfile(p){ await this.sb.from("profiles").update({nombre:p.nombre,recordatorios:p.recordatorios}).eq("id",this.user.id); },
+  async signOut(){ await this.sb.auth.signOut(); },
+};
+
+const DB = DEMO ? Demo : Live;
+let S = { syl:[], prog:null, prof:{} };
+
+/* ======================= LÓGICA DE RUTA ======================= */
+const allLessons = () => S.syl.flatMap(m=>m.lessons.map(l=>({...l,mid:m.id})));
+const modDone = m => m.lessons.every(l=>S.prog.lessons.has(l.id));
+const unlocked = m => { const i=S.syl.indexOf(m); return i===0 || S.prog.passed.has(S.syl[i-1].id); };
+function pct(){ const total=allLessons().length+S.syl.length; const done=S.prog.lessons.size+S.prog.passed.size; return total? Math.round(done/total*100):0; }
+function current(){ return S.syl.find(m=>unlocked(m) && !S.prog.passed.has(m.id)); }
+function nextLesson(){ const m=current(); if(!m) return null; const l=m.lessons.find(l=>!S.prog.lessons.has(l.id)); return l? {type:"l",l,m} : {type:"q",m}; }
+function streak(){ const set=new Set(S.prog.days); let n=0; const d=new Date(); if(!set.has(today())) d.setDate(d.getDate()-1); while(set.has(d.toISOString().slice(0,10))){ n++; d.setDate(d.getDate()-1); } return n; }
+function updateTop(){ const p=pct(); $("#topprog").hidden=false; $("#topbar").style.width=p+"%"; $("#toppct").textContent=p+" % completado"; const u=$("#userbtn"); u.hidden=false; u.textContent=S.prof.nombre? S.prof.nombre.split(" ")[0] : "Mi perfil"; }
+
+/* ======================= VISTAS ======================= */
+function vInicio(){
+  const n=nextLesson(), m=current(), done=S.prog.passed.size===S.syl.length;
+  const pending = n? (n.type==="l"? `<div class="next"><div><span class="pill now">Siguiente lección</span><h3 style="margin-top:6px">${esc(n.l.titulo)}</h3><small class="muted">Módulo ${S.syl.indexOf(n.m)+1} · ${esc(n.m.titulo)} · ${n.l.minutos||10} min</small></div><a class="btn primary" href="#l${n.l.id}">Continuar</a></div>`
+    : `<div class="next"><div><span class="pill now">Quiz pendiente</span><h3 style="margin-top:6px">Evaluación del módulo ${S.syl.indexOf(n.m)+1}</h3><small class="muted">Aprueba con ${CONFIG.APROBAR_PCT} % para desbloquear el siguiente módulo</small></div><a class="btn primary" href="#q${n.m.id}">Hacer quiz</a></div>`)
+    : `<div class="next"><div><span class="pill ok">Curso completado</span><h3 style="margin-top:6px">Ya tienes las bases. Ahora toca operarlas.</h3></div><a class="btn primary" href="#final">Ver siguiente paso</a></div>`;
+  const keys = allLessons().filter(l=>S.prog.lessons.has(l.id) && l.clave);
+  const key = keys.length? keys[(new Date().getDate()+keys.length)%keys.length] : null;
+  const st=streak();
+  return `
+  <div class="hello">
+    <section class="continue">
+      <div class="eyebrow">${S.prof.nombre? "Hola, "+esc(S.prof.nombre.split(" ")[0]) : "Tu curso"} ${DEMO||DB===Demo? '<span class="demo-flag">MODO DEMO</span>':''}</div>
+      <h1>${done? "Lo terminaste. Bien hecho." : m && S.prog.lessons.size? "Sigue donde lo dejaste." : "Empieza a leer el mercado."}</h1>
+      <p class="muted">${S.syl.length} módulos · ${allLessons().length} lecciones · un quiz por módulo. Cada módulo se desbloquea cuando apruebas el anterior.</p>
+      ${pending}
+    </section>
+    <div class="stats">
+      <div class="stat"><b>${pct()} %</b><span>Progreso total</span></div>
+      <div class="stat"><b>${S.prog.passed.size}/${S.syl.length}</b><span>Módulos aprobados</span></div>
+      <div class="stat wide"><b>${st} ${st===1?"día":"días"}</b><span>Racha de estudio. Diez minutos al día valen más que dos horas el domingo.</span></div>
+    </div>
+  </div>
+  <div class="memo">
+    <section class="card" id="recall"><div class="lab">REPASO DE 1 MINUTO</div>${S.prog.passed.size? `<p class="muted">Cargando pregunta…</p>` : `<p class="muted">Cuando apruebes tu primer módulo, aquí te haré una pregunta al azar para que no olvides lo aprendido.</p>`}</section>
+    <section class="card"><div class="lab">RECORDATORIO DEL DÍA</div>${key? `<h3 style="margin:4px 0 6px">${esc(key.clave)}</h3><small class="muted">De la lección “${esc(key.titulo)}”</small>` : `<p class="muted">Las ideas clave de cada lección que completes aparecerán aquí para que las repases.</p>`}</section>
+  </div>
+  <section class="route"><h2>Tu ruta</h2><div class="mods">${S.syl.map((mm,i)=>{
+    const ok=S.prog.passed.has(mm.id), un=unlocked(mm), cur=mm===m; const seen=mm.lessons.filter(l=>S.prog.lessons.has(l.id)).length;
+    return `<a class="mod ${ok?"done":""} ${cur?"current":""} ${un?"":"locked"}" href="${un?"#m"+mm.id:"#inicio"}" ${un?"":'aria-disabled="true"'}>
+      <span class="num">${String(i+1).padStart(2,"0")}</span>
+      <span><h3>${esc(mm.titulo)}</h3><p>${esc(mm.descripcion||"")}</p><span class="mini"><b style="width:${Math.round(seen/mm.lessons.length*100)}%"></b></span></span>
+      ${ok?'<span class="pill ok">✓ Aprobado</span>':cur?'<span class="pill now">En curso</span>':un?'<span class="pill">Disponible</span>':'<span class="pill lock">🔒 Bloqueado</span>'}
+    </a>`;}).join("")}</div></section>
+  ${upsell()}`;
+}
+function upsell(){ return `<section class="upsell"><div><strong>¿Quieres verlo aplicado en vivo?</strong><p class="muted" style="font-size:14px">En el DK Trading Room opero contigo en la apertura de NY, lunes, miércoles y viernes.</p></div><a class="btn" href="${CONFIG.ROOM_URL}" target="_blank" rel="noopener">Conocer el Room</a></section>`; }
+
+async function mountRecall(){
+  const box=$("#recall"); if(!box || !S.prog.passed.size) return;
+  const pool=await DB.reviewPool(S.prog.passed); if(!pool.length) return;
+  const q=pool[Math.floor(Math.random()*pool.length)]; const order=shuffle(q.opciones.map((t,i)=>i),q.id*7+new Date().getDate());
+  box.innerHTML=`<div class="lab">REPASO DE 1 MINUTO · MÓDULO ${S.syl.findIndex(m=>m.id===q.modulo)+1}</div><p class="recall-q">${esc(q.pregunta)}</p><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(q.opciones[i])}</button>`).join("")}</div><div id="rex"></div>`;
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=async()=>{
+    box.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+    const r=await DB.check(q.id,+b.dataset.i);
+    box.querySelectorAll(".opt").forEach(x=>{ if(+x.dataset.i===r.correcta) x.classList.add("right"); });
+    if(!r.acierto) b.classList.add("wrong");
+    $("#rex").innerHTML=`<p class="explain"><strong style="color:${r.acierto?"var(--green)":"var(--red)"}">${r.acierto?"Correcto.":"No exactamente."}</strong> ${esc(r.explicacion)}</p>`;
+  });
+}
+
+function vModulo(id){
+  const m=S.syl.find(x=>x.id===id); if(!m) return vInicio(); if(!unlocked(m)) { toast("Aprueba el módulo anterior para desbloquearlo"); location.hash="#inicio"; return ""; }
+  const i=S.syl.indexOf(m), all=modDone(m), ok=S.prog.passed.has(m.id), best=S.prog.best[m.id];
+  return `<div class="crumb"><a href="#inicio">Inicio</a> / Módulo ${i+1}</div>
+  <div class="eyebrow">Módulo ${i+1} de ${S.syl.length}</div><h1 style="margin-top:6px">${esc(m.titulo)}</h1><p class="muted" style="margin-top:8px;max-width:60ch">${esc(m.descripcion||"")}</p>
+  <div class="lessons">${m.lessons.map((l,k)=>`<a class="les ${S.prog.lessons.has(l.id)?"done":""}" href="#l${l.id}"><span class="chk">${S.prog.lessons.has(l.id)?"✓":""}</span><div><strong>${k+1}. ${esc(l.titulo)}</strong><br><small>${l.minutos||10} min · ${l.video_url?"Video + resumen":"Resumen y puntos clave"}</small></div><span class="muted">→</span></a>`).join("")}</div>
+  <div class="quizbox"><div><strong>Quiz del módulo</strong><p class="muted" style="font-size:14px">${m.lessons.length} lecciones vistas → 5 preguntas → aprueba con ${CONFIG.APROBAR_PCT} %. ${best!=null?`Tu mejor resultado: ${best}/5.`:""}</p></div>
+  ${ok?'<span class="pill ok">✓ Aprobado</span> <a class="btn small" href="#q'+m.id+'">Repetir</a>': all?`<a class="btn primary" href="#q${m.id}">Hacer quiz</a>`:`<button class="btn" disabled title="Completa todas las lecciones">Completa las lecciones</button>`}</div>`;
+}
+
+function videoBlock(l){
+  if(l.video_url) return `<div class="video"><iframe src="${esc(l.video_url)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(l.titulo)}"></iframe></div>`;
+  return `<div class="video"><div class="ph"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#14e59a" stroke-width="1.5" points="0,140 30,120 55,128 80,96 110,104 140,70 165,82 190,58 220,66 250,40 280,52 320,30"/><polyline fill="none" stroke="#ffb020" stroke-width="1.2" points="0,150 80,128 160,104 240,82 320,64"/></svg><div><b>Video en producción</b><span class="muted" style="font-size:14px">Mientras tanto, estudia el resumen y los puntos clave de abajo.</span></div></div></div>`;
+}
+function vLeccion(id){
+  const l=allLessons().find(x=>x.id===id); if(!l) return vInicio(); const m=S.syl.find(x=>x.id===l.mid);
+  if(!unlocked(m)) { location.hash="#inicio"; return ""; }
+  const idx=m.lessons.findIndex(x=>x.id===id), prev=m.lessons[idx-1], next=m.lessons[idx+1], done=S.prog.lessons.has(id);
+  return `<div class="crumb"><a href="#inicio">Inicio</a> / <a href="#m${m.id}">Módulo ${S.syl.indexOf(m)+1}</a> / Lección ${idx+1}</div>
+  <div class="lesson"><div style="min-width:0">
+    ${videoBlock(l)}
+    <div class="lbody">
+      <div><div class="eyebrow">Lección ${idx+1} · ${l.minutos||10} min</div><h1 style="margin-top:6px;font-size:clamp(24px,3.6vw,34px)">${esc(l.titulo)}</h1></div>
+      <p class="lead">${esc(l.resumen)}</p>
+      ${(l.puntos||[]).length? `<div><h3 style="margin-bottom:10px">Puntos clave</h3><ul class="points">${l.puntos.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
+      ${l.clave? `<div class="key"><div class="lab">PARA RECORDAR</div><strong>${esc(l.clave)}</strong></div>`:""}
+      <div class="lnav">
+        ${done? '<span class="pill ok" style="padding:10px 14px">✓ Lección completada</span>' : `<button class="btn primary" id="markdone">Marcar como vista</button>`}
+        ${next? `<a class="btn" href="#l${next.id}">Siguiente lección →</a>` : `<a class="btn" href="#m${m.id}">Ir al quiz del módulo →</a>`}
+      </div>
+    </div>
+  </div>
+  <aside class="side"><div class="eyebrow" style="margin-bottom:4px">${esc(m.titulo)}</div>${m.lessons.map((x,k)=>`<a class="${x.id===id?"on":""} ${S.prog.lessons.has(x.id)?"done":""}" href="#l${x.id}"><span class="d">${S.prog.lessons.has(x.id)?"✓":""}</span>${k+1}. ${esc(x.titulo)}</a>`).join("")}<a href="#m${m.id}"><span class="d">?</span>Quiz del módulo</a></aside></div>`;
+}
+function bindLeccion(id){
+  const b=$("#markdone"); if(!b) return;
+  b.onclick=async()=>{ b.disabled=true; await DB.completeLesson(id); S.prog=await DB.progress(); toast("Lección completada"); const l=allLessons().find(x=>x.id===id), m=S.syl.find(x=>x.id===l.mid), i=m.lessons.findIndex(x=>x.id===id); location.hash = m.lessons[i+1]? "#l"+m.lessons[i+1].id : "#m"+m.id; };
+}
+
+let Q=null;
+async function vQuiz(mid){
+  const m=S.syl.find(x=>x.id===mid); if(!m||!unlocked(m)) { location.hash="#inicio"; return ""; }
+  if(!modDone(m)) { toast("Completa todas las lecciones del módulo primero"); location.hash="#m"+mid; return ""; }
+  const qs=await DB.quiz(mid);
+  Q={mid,qs:qs.map(q=>({...q,order:shuffle(q.opciones.map((_,i)=>i),q.id*13+Date.now()%97)})),i:0,ans:{},res:null};
+  return `<div class="quiz" id="quiz"></div>`;
+}
+function drawQuiz(){
+  const box=$("#quiz"); if(!box||!Q) return; const m=S.syl.find(x=>x.id===Q.mid), mi=S.syl.indexOf(m);
+  if(Q.res){
+    const r=Q.res, nextMod=S.syl[mi+1];
+    box.innerHTML=`<div class="crumb"><a href="#inicio">Inicio</a> / <a href="#m${m.id}">Módulo ${mi+1}</a> / Resultado</div>
+    <div class="result ${r.aprobado?"pass":"fail"}"><div class="eyebrow" style="color:${r.aprobado?"var(--green)":"var(--amber)"}">${r.aprobado?"Módulo aprobado":"Casi. Repasa y vuelve a intentarlo"}</div>
+      <div class="score">${r.aciertos}/${r.total}</div>
+      <p class="muted">${r.aprobado? (nextMod? `Desbloqueaste el módulo ${mi+2}: ${esc(nextMod.titulo)}.` : "Completaste todos los módulos del curso.") : `Necesitas al menos ${Math.ceil(r.total*CONFIG.APROBAR_PCT/100)} aciertos. Revisa las explicaciones de abajo antes de repetir.`}</p>
+      <div class="lnav">${r.aprobado? (nextMod? `<a class="btn primary" href="#m${nextMod.id}">Empezar módulo ${mi+2} →</a>`:`<a class="btn primary" href="#final">Ver mi certificado →</a>`) : `<a class="btn primary" href="#q${m.id}" id="retry">Repetir quiz</a><a class="btn" href="#m${m.id}">Repasar lecciones</a>`}</div></div>
+    <div class="review">${Q.qs.map((q,k)=>{ const d=r.detalle.find(x=>x.id===q.id)||{}; const ok=d.elegida===d.correcta; return `<div class="it ${ok?"ok":"ko"}"><strong>${k+1}. ${esc(q.pregunta)}</strong><p>${ok?"✓":"✗"} Tu respuesta: ${esc(q.opciones[d.elegida]??"—")}${ok?"":` · Correcta: <strong style="color:var(--fg)">${esc(q.opciones[d.correcta])}</strong>`}</p><p>${esc(d.explicacion)}</p></div>`; }).join("")}</div>`;
+    const rt=$("#retry"); if(rt) rt.onclick=e=>{ e.preventDefault(); route(true); };
+    return;
+  }
+  const q=Q.qs[Q.i], sel=Q.ans[q.id], last=Q.i===Q.qs.length-1;
+  box.innerHTML=`<div class="crumb"><a href="#inicio">Inicio</a> / <a href="#m${m.id}">Módulo ${mi+1}</a> / Quiz</div>
+  <div class="eyebrow">Quiz · ${esc(m.titulo)}</div>
+  <div class="qhead"><span>Pregunta ${Q.i+1} de ${Q.qs.length}</span><span class="qdots">${Q.qs.map((x,k)=>`<i class="${k===Q.i?"on":Q.ans[x.id]!=null?"ans":""}"></i>`).join("")}</span></div>
+  <div class="qcard"><h2>${esc(q.pregunta)}</h2><div class="opts" role="radiogroup">${q.order.map(i=>`<button class="opt ${sel===i?"sel":""}" role="radio" aria-checked="${sel===i}" data-i="${i}">${esc(q.opciones[i])}</button>`).join("")}</div>
+  <div class="qfoot"><button class="btn" id="qprev" ${Q.i===0?"disabled":""}>← Anterior</button>${last?`<button class="btn primary" id="qsend" ${Object.keys(Q.ans).length<Q.qs.length?"disabled":""}>Enviar respuestas</button>`:`<button class="btn primary" id="qnext" ${sel==null?"disabled":""}>Siguiente →</button>`}</div></div>`;
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ Q.ans[q.id]=+b.dataset.i; if(!last){ Q.i++; } drawQuiz(); });
+  const p=$("#qprev"), n=$("#qnext"), s=$("#qsend");
+  if(p) p.onclick=()=>{ Q.i--; drawQuiz(); };
+  if(n) n.onclick=()=>{ Q.i++; drawQuiz(); };
+  if(s) s.onclick=async()=>{ s.disabled=true; s.textContent="Corrigiendo…"; Q.res=await DB.submit(Q.mid,Q.qs.map(q=>({id:q.id,opcion:Q.ans[q.id]}))); S.prog=await DB.progress(); updateTop(); drawQuiz(); window.scrollTo(0,0); };
+}
+
+function vFinal(){
+  if(S.prog.passed.size<S.syl.length) { location.hash="#inicio"; return ""; }
+  const name=S.prof.nombre||"Alumno DK";
+  return `<div class="cert"><div class="eyebrow">Certificado de finalización</div><p class="muted">DK Academy certifica que</p><div class="name">${esc(name)}</div><p class="muted">completó el <strong style="color:var(--fg)">Curso Básico de Trading</strong> · ${S.syl.length} módulos · ${allLessons().length} lecciones</p><p class="muted" style="font-size:13px">${new Date().toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"})} · Christopher Márquez · ChrisNasdaq</p>${S.prof.nombre?"":`<a class="btn small" href="#perfil">Añadir mi nombre al certificado</a>`}</div>
+  <h2 style="margin-top:34px">Tu siguiente paso</h2><p class="muted" style="margin-top:6px;max-width:62ch">Ya entiendes el mercado. Lo que falta es aplicarlo con alguien al lado. Elige cómo quieres seguir:</p>
+  <div class="plans">
+    <div class="plan"><div class="eyebrow">DK Trading Room</div><div class="price">$100 <small>/ mes</small></div><div class="muted" style="font-size:13px">o $250 por 3 meses</div><ul><li>Live trading en la apertura de NY (lun, mié, vie)</li><li>Método ChrisNasdaq aplicado en tiempo real</li><li>Comunidad en Discord · cupos limitados</li></ul><a class="btn primary" href="${CONFIG.ROOM_URL}" target="_blank" rel="noopener">Quiero entrar al Room</a></div>
+    <div class="plan"><div class="eyebrow">Mentoría 1:1</div><div class="price">$850</div><div class="muted" style="font-size:13px">Proceso personalizado</div><ul><li>Diagnóstico de tu operativa</li><li>Plan de estudio y de trading a tu medida</li><li>Revisión individual de errores y ejecución</li></ul><a class="btn" href="${CONFIG.MENTORIA_URL}" target="_blank" rel="noopener">Consultar por DM</a></div>
+  </div>`;
+}
+
+function vPerfil(){
+  return `<div class="crumb"><a href="#inicio">Inicio</a> / Perfil</div><h1>Tu perfil</h1>
+  <form class="card" id="pf" style="margin-top:18px;max-width:520px;display:grid;gap:14px">
+    <label style="display:grid;gap:6px"><span class="muted" style="font-size:13px">Nombre (aparece en tu certificado)</span><input id="pf-nombre" value="${esc(S.prof.nombre||"")}" style="padding:12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--fg);font:inherit"></label>
+    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pf-rec" ${S.prof.recordatorios!==false?"checked":""}> <span>Recibir un recordatorio por correo si llevo 4 días sin estudiar</span></label>
+    <p class="muted" style="font-size:13px">Cuenta: ${esc(S.prof.email||DB.user?.email||"")}</p>
+    <div class="lnav"><button class="btn primary" type="submit">Guardar</button><button class="btn" type="button" id="logout">${DB===Demo?"Reiniciar demo":"Cerrar sesión"}</button></div>
+  </form>`;
+}
+function bindPerfil(){
+  const f=$("#pf"); if(!f) return;
+  f.onsubmit=async e=>{ e.preventDefault(); S.prof={...S.prof,nombre:$("#pf-nombre").value.trim(),recordatorios:$("#pf-rec").checked}; await DB.saveProfile(S.prof); updateTop(); toast("Perfil guardado"); };
+  $("#logout").onclick=async()=>{ await DB.signOut(); S.prog=await DB.progress(); S.prof=await DB.profile(); location.hash="#inicio"; route(true); };
+}
+
+function vLogin(){
+  return `<div class="gate"><div class="eyebrow">Curso Básico DK</div><h1 style="font-size:30px">Entra a tu curso</h1><p class="muted">Te enviamos un enlace de acceso a tu correo. Sin contraseñas.</p>
+  <form id="lf" style="display:grid;gap:10px"><label for="lf-email" class="muted" style="font-size:13px">Correo con el que pagaste</label><input id="lf-email" type="email" required autocomplete="email" placeholder="tu@correo.com"><button class="btn primary" type="submit">Enviarme el enlace</button></form><p id="lf-msg" class="muted" style="font-size:13px"></p>
+  <div class="or">¿Aún no tienes acceso?</div><a class="btn" href="${CONFIG.WHOP_CHECKOUT_URL||"#"}">Suscribirme por $${CONFIG.PRECIO}/mes</a></div>`;
+}
+function bindLogin(){ const f=$("#lf"); if(!f) return; f.onsubmit=async e=>{ e.preventDefault(); const m=$("#lf-msg"); try{ await DB.sendLink($("#lf-email").value.trim()); m.textContent="Listo. Revisa tu correo y abre el enlace desde este dispositivo."; }catch(err){ m.textContent="No pudimos enviar el enlace. Revisa el correo e inténtalo de nuevo."; } }; }
+async function vPaywall(){
+  const { data: mods } = await DB.sb.from("modules").select("titulo").order("orden");
+  return `<div class="gate"><div class="eyebrow">Suscripción necesaria</div><h1 style="font-size:28px">Activa tu acceso al curso</h1><p class="muted">Tu cuenta (${esc(DB.user.email)}) no tiene una suscripción activa. Con la suscripción de $${CONFIG.PRECIO}/mes tienes acceso a todo esto:</p>
+  <div class="syll">${(mods||[]).map((m,i)=>`<span>${String(i+1).padStart(2,"0")} · ${esc(m.titulo)}</span>`).join("")}</div>
+  <a class="btn primary" href="${CONFIG.WHOP_CHECKOUT_URL||"#"}">Suscribirme por $${CONFIG.PRECIO}/mes</a><p class="muted" style="font-size:12px">Usa el mismo correo al pagar. El acceso se activa en un par de minutos; luego recarga esta página.</p><button class="btn small" id="out">Usar otro correo</button></div>`;
+}
+
+/* ======================= ROUTER ======================= */
+let booted=false;
+async function boot(){
+  if(!DEMO && !CONFIG.SUPABASE_URL){ app.innerHTML=`<div class="gate"><div class="eyebrow">Curso Básico DK</div><h1 style="font-size:28px">Muy pronto</h1><p class="muted">Estamos terminando de preparar la plataforma del curso. Mientras tanto, puedes ver las guías gratuitas y el DK Trading Room.</p><a class="btn primary" href="../#recursos">Ver recursos gratuitos</a><a class="btn" href="${CONFIG.ROOM_URL}">Conocer el Room</a></div>`; return false; }
+  const logged = await DB.init();
+  if(!logged){ app.innerHTML=vLogin(); bindLogin(); return false; }
+  if(!(await DB.active())){ app.innerHTML=await vPaywall(); $("#out").onclick=async()=>{ await DB.signOut(); location.reload(); }; return false; }
+  [S.syl,S.prog,S.prof]=await Promise.all([DB.syllabus(),DB.progress(),DB.profile()]);
+  booted=true; return true;
+}
+async function route(force){
+  if(!booted && !(await boot())) return;
+  if(force){ S.prog=await DB.progress(); }
+  updateTop();
+  const h=(location.hash||"#inicio").slice(1); let html="", after=null;
+  if(/^m\d+$/.test(h)) html=vModulo(+h.slice(1));
+  else if(/^l\d+$/.test(h)){ html=vLeccion(+h.slice(1)); after=()=>bindLeccion(+h.slice(1)); }
+  else if(/^q\d+$/.test(h)){ html=await vQuiz(+h.slice(1)); after=drawQuiz; }
+  else if(h==="final") html=vFinal();
+  else if(h==="perfil"){ html=vPerfil(); after=bindPerfil; }
+  else { html=vInicio(); after=mountRecall; }
+  if(html){ app.innerHTML=html + `<p class="fine">Contenido educativo. No constituye asesoría financiera. Operar en los mercados conlleva riesgo de pérdida.</p>`; window.scrollTo(0,0); }
+  if(after) after();
+}
+$("#userbtn").onclick=()=>{ location.hash="#perfil"; };
+window.addEventListener("hashchange",()=>route());
+route();
+})();
+</script>
+
+</body>
+</html>
